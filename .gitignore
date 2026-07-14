@@ -26,3 +26,5 @@ __pycache__/
 *.old
 *.back
 *~
+
+example/
