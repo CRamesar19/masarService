@@ -1,0 +1,5 @@
+#!/bin/bash
+export LD_LIBRARY_PATH=/usr/local/epicsV4/masarService/cpp/lib/linux-x86_64:/usr/local/epicsV4/normativeTypesCPP/lib/linux-x86_64:/usr/local/epicsV4/pvAccessCPP/lib/linux-x86_64:/usr/local/epicsV4/pvDataCPP/lib/linux-x86_64:/usr/local/epicsV3/base-3.14.12.3/lib/linux-x86_64
+export PYTHONPATH=/usr/local/epicsV4/masarService/python:/usr/local/epicsV4/masarService/cpp/src/python
+/usr/local/epicsV4/masarService/masar-client "$@"
+
