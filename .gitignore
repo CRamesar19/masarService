@@ -1,0 +1,28 @@
+.hg/
+.hgflow
+.hgignore
+.hgtags
+
+# Build artifacts
+*.o
+*.d
+*.a
+*.so
+O.linux-x86_64/
+O.linux-x86_64-debug/
+O.Common/
+
+# Binaries
+cpp/bin/
+test/cpp/bin/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# Backup files
+*.orig
+*.old
+*.back
+*~

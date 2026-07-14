@@ -1,0 +1,10 @@
+EPICS_BASE=/usr/local/epicsV3/base-3.14.12.3
+
+PVDATA=/usr/local/epicsV4/pvDataCPP
+PVCOMMON=/usr/local/epicsV4/pvCommonCPP
+PVACCESS=/usr/local/epicsV4/pvAccessCPP
+NTYPES=/usr/local/epicsV4/normativeTypesCPP
+
+PYTHON=python3.13
+PYTHON_BASE=/home/cramesar/miniconda3
+$(PYTHON)_DIR = $(PYTHON_BASE)/lib/$(PYTHON)/config-3.13-x86_64-linux-gnu

@@ -1,0 +1,16 @@
+#!/usr/bin/env python3
+
+import sys
+import os
+
+os.environ["EPICS_PVA_ADDR_LIST"] = "127.0.0.1"
+#os.environ["EPICS_PVA_ADDR_LIST"] = "10.2.253.146"
+channel = "masarService"
+print(os.environ["EPICS_PVA_ADDR_LIST"])
+
+args = sys.argv[1:]
+if len(args) > 0:
+    channel = args[0]
+
+import masarclient.ui.masar as masar   
+masar.main(channelname=channel)
