@@ -16,7 +16,7 @@ import re, fnmatch
 class FindDlg(QDialog):
     #def __init__(self, info, parent=None):
     def __init__(self, tab, dlg, parent=None):
-        super().__init__(parent, Qt.WindowType.CustomizeWindowHint|Qt.WindowTitleHint)
+        super().__init__(parent, Qt.WindowType.CustomizeWindowHint|Qt.WindowType.WindowTitleHint)
         #self.setModal(False)
         #self.table = tab.currentWidget()
         self.tab = tab

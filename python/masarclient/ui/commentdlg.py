@@ -43,7 +43,7 @@ if __name__ == "__main__":
     app = QApplication(sys.argv)
     form = CommentDlg()
     form.show()
-    app.exec_()
+    app.exec()
     if form.isAccepted:
         print((form.result()))
     else:

@@ -312,7 +312,7 @@ class Ui_masar(object):
         self.pvSearchButton.clicked.connect(masar.searchPV) # type: ignore
         self.rampingMachineButton.clicked.connect(masar.rampingMachine) # type: ignore
         self.snapshotIdLineEdit.textChanged.connect(masar.snapshotIdChanged) # type: ignore
-        self.searchSnapshotButton.clicked.connect(masar.retrieveSnapshotById) # type: ignore
+        self.searchSnapshotButton.clicked.connect(lambda: masar.retrieveSnapshotById()) # type: ignore
         self.setGoldenButton.clicked.connect(masar.setGoldenSnapshot) # type: ignore
         self.getGoldenButton.clicked.connect(masar.fetchGoldenSnapshotAction) # type: ignore
         QtCore.QMetaObject.connectSlotsByName(masar)

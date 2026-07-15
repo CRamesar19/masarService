@@ -260,14 +260,14 @@ class masarUI(QMainWindow, ui_masar.Ui_masar):
             #have to disable sorting, then enable sorting
             self.configTableWidget.setSortingEnabled(False)
             self.setTable(data, self.configTableWidget)
-            self.configTableWidget.sortByColumn(4,0)
+            self.configTableWidget.sortByColumn(4, Qt.SortOrder.AscendingOrder)
             self.configTableWidget.setSortingEnabled(True)
         else:
             #print("not a subset")
             self.configTableWidget.setSortingEnabled(False)
             self.setTable(data, self.configTableWidget)
-            self.configTableWidget.sortByColumn(3,1)
-            self.configTableWidget.sortByColumn(4,0)
+            self.configTableWidget.sortByColumn(3, Qt.SortOrder.DescendingOrder)
+            self.configTableWidget.sortByColumn(4, Qt.SortOrder.AscendingOrder)
             self.configTableWidget.setSortingEnabled(True)
         #print(reorderedData)
         #signal cellClicked or itemClicked covers single click and double click
@@ -385,7 +385,6 @@ class masarUI(QMainWindow, ui_masar.Ui_masar):
             shortcut4Find.activated.connect(self.handleFind)
         
         self.snapshotTabWidget.addTab(tableWidget, label)
-        self.snapshotTabWidget.setTabText(self.snapshotTabWidget.count(), label)  
         self.snapshotTabWidget.setCurrentWidget(tableWidget)    
         return tableWidget 
     
@@ -433,7 +432,7 @@ class masarUI(QMainWindow, ui_masar.Ui_masar):
             # #print(userName[:-1])
             #===================================================================      
             dlg = AuthenDlg(self.passWd)
-            dlg.exec_()
+            dlg.exec()
             if dlg.isAccepted:
                 self.passWd = dlg.result()      
                 #user = userID[:-1]#remove trailing '\n' 
@@ -519,7 +518,7 @@ class masarUI(QMainWindow, ui_masar.Ui_masar):
             return
         
         self.saveMachineSnapshotButton.setEnabled(False)
-        QApplication.processEvents(QEventLoop.ExcludeUserInputEvents)
+        QApplication.processEvents(QEventLoop.ProcessEventsFlag.ExcludeUserInputEvents)
         self.previewId = None
         self.previewConfName = None
         
@@ -650,7 +649,7 @@ class masarUI(QMainWindow, ui_masar.Ui_masar):
                 tabWidget = self.createNewTableWidget('preview', label)        
                 self.setSnapshotTable(data, tabWidget, eid)
                 #sort the table by "Connection"
-                tabWidget.sortByColumn(1,1)
+                tabWidget.sortByColumn(1, Qt.SortOrder.DescendingOrder)
  
                 for j in range(len(data['isConnected'])):
                     if not data['isConnected'][j]:
@@ -803,7 +802,7 @@ with description: %s"%(self.previewId, self.previewConfName, comment[1])
 
     def __getComment(self):
         cdlg = commentdlg.CommentDlg()
-        cdlg.exec_()
+        cdlg.exec()
         if cdlg.isAccepted:
             return (cdlg.result())
         else:
@@ -812,7 +811,7 @@ with description: %s"%(self.previewId, self.previewConfName, comment[1])
     def __getCommentDetail(self):
         from . import commentdetail
         cdlg = commentdetail.CommentDetail()
-        cdlg.exec_()
+        cdlg.exec()
         if cdlg.isAccepted:
             return (cdlg.result())
         else:
@@ -929,10 +928,13 @@ You may re-select the Config (click 'Select Snapshots(s)') to verify this new sa
             eventOrder.reverse()        
         if eventOrder != []: #add prefix G* to golden snapshot desc
             #print(eventOrder)
+            sidList = list(data['SID'])
             for i in range(len(eventOrder)):
+                if eventOrder[i] not in sidList:
+                    continue
                 desc = " [G%i] "%(i+1)
-                desc += data['Description'][list(data['SID']).index(eventOrder[i])]
-                data['Description'][list(data['SID']).index(eventOrder[i])] = desc
+                desc += data['Description'][sidList.index(eventOrder[i])]
+                data['Description'][sidList.index(eventOrder[i])] = desc
                 #print(desc)
         #get customzied SID from masar.cfg        
         eventInConf = []
@@ -969,14 +971,14 @@ You may re-select the Config (click 'Select Snapshots(s)') to verify this new sa
             data =  reorderedData  
             self.eventTableWidget.setSortingEnabled(False) 
             self.setEventTable(data)
-            self.eventTableWidget.sortByColumn(0,1)
+            self.eventTableWidget.sortByColumn(0, Qt.SortOrder.DescendingOrder)
             self.eventTableWidget.setSortingEnabled(True) 
         else:
             #print("no customized event order")    
             self.eventTableWidget.setSortingEnabled(False) 
             self.setEventTable(data)
             self.eventTableWidget.setSortingEnabled(True)
-            self.eventTableWidget.sortByColumn(3,1)
+            self.eventTableWidget.sortByColumn(3, Qt.SortOrder.DescendingOrder)
         self.eventTableWidget.resizeColumnsToContents()
             
 
@@ -1183,9 +1185,10 @@ You may have typed one invalid ID"%eventId)
             data = self.retrieveMasarData(eventid=eventIds[i])
             #print(len(data['PV Name']))
             #if None == data:
-            if data == None or not isinstance(data, odict):
+            if not data or not isinstance(data, odict):
                 QMessageBox.warning(self, "Warning", 
                                     "Can't get snapshot data for eventId:%s"%eventIds[i])
+                continue
             
             ts = eventTs[i].split('.')[0] 
             label = f"{eventNames[i]}: {eventIds[i]}: {ts}"            
@@ -1252,7 +1255,7 @@ Double click to view waveform data")
                 arrardlg = ShowArrayValueDlg(pvname, arraySaved)
         else:
             arrardlg = ShowArrayValueDlg(pvname, arraySaved)
-        arrardlg.exec_()
+        arrardlg.exec()
         #arrardlg.show()
         #arrardlg.raise_()
         #arrardlg.activateWindow()
@@ -1453,7 +1456,7 @@ Double click to view waveform data")
             table.setSortingEnabled(True)
             #be careful of this sorting action 
             #sort by "Connection"  
-            table.sortItems(1,1)
+            table.sortItems(1, Qt.SortOrder.DescendingOrder)
             table.resizeColumnsToContents()
         else:
             raise Exception("Error occurred in setSnapshotTable(self, data, table, eventid)")
@@ -1701,7 +1704,7 @@ It may take a while to restore the machine. Do you want to continue?"
             msg.setStandardButtons(QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No)
             msg.setDefaultButton(QMessageBox.StandardButton.No)
             msg.setDetailedText(str_no_restore)
-            reply = msg.exec_()
+            reply = msg.exec()
             if reply == QMessageBox.StandardButton.No:
                 self.restoreMachineButton.setEnabled(True)
                 self.rampingMachineButton.setEnabled(True)
@@ -1771,7 +1774,7 @@ the restored PV values by clicking the button Compare Live Machine"
             msg.show()
             continueButton.clicked.connect(self.ignore4RestoreMachine) 
             quitButton.clicked.connect(self.ignore4RestoreMachine) 
-            #msg.exec_()   
+            #msg.exec()   
         else:#DO NOT show no_restorepvs in the pop-up message; put no_restorepvs in logbook
             self.restoreMachineButton.setEnabled(True)
             self.rampingMachineButton.setEnabled(True)
@@ -1824,7 +1827,7 @@ PS: these PVs are not restored because they are 'Not Restore' or temporarily dis
                  QtCore.SIGNAL(_fromUtf8("clicked(void)")), masar.restoreSnapshotAction)
         """    
         self.restoreMachineButton.setEnabled(False)  
-        QApplication.processEvents(QEventLoop.ExcludeUserInputEvents) 
+        QApplication.processEvents(QEventLoop.ProcessEventsFlag.ExcludeUserInputEvents) 
         
         restoreInfo = self.getRestoreInfo()
         if None == restoreInfo:
@@ -1840,15 +1843,15 @@ QtCore.QObject.connect(self.rampingMachineButton, QtCore.SIGNAL(_fromUtf8("click
         """
         #print("ramping machine")
         self.rampingMachineButton.setEnabled(False)  
-        QApplication.processEvents(QEventLoop.ExcludeUserInputEvents)
+        QApplication.processEvents(QEventLoop.ProcessEventsFlag.ExcludeUserInputEvents)
         restoreInfo = self.getRestoreInfo()
         if None == restoreInfo:
             return
         (eid, eid4Log, r_pvlist, r_data, r_dbrtype, r_isArray, no_restorepvs, rowCount) = restoreInfo
         gradualPutDlg = GradualPut(r_pvlist, r_data, r_dbrtype, r_isArray, no_restorepvs, self)   
-        reply = gradualPutDlg.exec_()  
+        reply = gradualPutDlg.exec()  
         #print(reply)
-        if reply == 1:#1 means clicked QDialogButtonBox.Yes
+        if reply == QDialog.DialogCode.Accepted:
             rampingPutResult = gradualPutDlg.rampingPut()
             if None == rampingPutResult:
                 self.rampingMachineButton.setEnabled(True)
@@ -1881,7 +1884,7 @@ QtCore.QObject.connect(self.rampingMachineButton, QtCore.SIGNAL(_fromUtf8("click
             elif eid == 'compare':
                 #self.beCompared = True
                 self.getLiveMachineButton.setEnabled(False)
-                QApplication.processEvents(QEventLoop.ExcludeUserInputEvents)
+                QApplication.processEvents(QEventLoop.ProcessEventsFlag.ExcludeUserInputEvents)
                 data_ = self.data4eid['compare']
                 pvlist_ = self.pv4cDict['compare']
                 eventIds_ = self.eventIds 
@@ -1894,7 +1897,7 @@ QtCore.QObject.connect(self.rampingMachineButton, QtCore.SIGNAL(_fromUtf8("click
                 return
             
             self.getLiveMachineButton.setEnabled(False)
-            QApplication.processEvents(QEventLoop.ExcludeUserInputEvents)
+            QApplication.processEvents(QEventLoop.ProcessEventsFlag.ExcludeUserInputEvents)
             #catch KeyError: 'None'
             pvlist = self.pv4cDict[str(eid)]
             
@@ -2036,9 +2039,9 @@ QtCore.QObject.connect(self.rampingMachineButton, QtCore.SIGNAL(_fromUtf8("click
                 #sort by "Connection"  
                 #curWidget.sortItems(1,0)
                 #sort by "delta"  
-                curWidget.sortItems(5,1)
+                curWidget.sortItems(5, Qt.SortOrder.DescendingOrder)
                 curWidget.resizeColumnsToContents() 
-                curWidget.sortItems(9,1)
+                curWidget.sortItems(9, Qt.SortOrder.DescendingOrder)
                 detailedText = ""
                 for i in range(len(disConnectedPVs)):
                     detailedText += '\n' + disConnectedPVs[i] 
@@ -2049,7 +2052,7 @@ Or scroll down the SnapshotTab table if you like" %len(disConnectedPVs))
                     msg.setModal(False)
                     msg.setDetailedText(detailedText)
                     #msg.show()
-                    msg.exec_()
+                    msg.exec()
                      
         else:# end of if isinstance(curWidget, QTableWidget):
             QMessageBox.warning(self, "Warning", 
@@ -2259,7 +2262,7 @@ Or scroll down the SnapshotTab table if you like" %len(disConnectedPVs))
                     QtCore.SIGNAL(_fromUtf8("clicked()")), masar.openMsgBox) 
         """ 
         self.compareSnapshotsButton.setEnabled(False)
-        QApplication.processEvents(QEventLoop.ExcludeUserInputEvents)
+        QApplication.processEvents(QEventLoop.ProcessEventsFlag.ExcludeUserInputEvents)
         
         selectedEvents = self.eventTableWidget.selectionModel().selectedRows()
         ln = len(selectedEvents) 
@@ -2322,11 +2325,10 @@ Click Ignore if you don't want to continue")
 text="Snapshots comparison is made between the reference snapshot and other snapshots:\n\n\
 Snapshot %s is the reference since you clicked it first, click OK to keep it as it\n\n\
 Otherwise click Change the ref. snapshot ..."%eventIds[0])
-        msg.addButton("Change the ref. snapshot ...",QDialogButtonBox.ButtonRole.AcceptRole)
-        msg.addButton("OK", QDialogButtonBox.ButtonRole.RejectRole) 
-        ret = msg.exec_()
-        #print(ret)
-        if ret == 0:
+        changeBtn = msg.addButton("Change the ref. snapshot ...",QMessageBox.ButtonRole.AcceptRole)
+        okBtn = msg.addButton("OK", QMessageBox.ButtonRole.RejectRole) 
+        msg.exec()
+        if msg.clickedButton() == changeBtn:
             reorderedIDs = self.selectRefSnapshot(eventIds)
             #print("reorderedIDs: %s"%reorderedIDs)
             if reorderedIDs:
@@ -2365,7 +2367,6 @@ Otherwise click Change the ref. snapshot ..."%eventIds[0])
         label = "Compare Snapshots: IDs" + labelText
         self.snapshotTabWidget.addTab(tableWidget, label)
         #self.snapshotTabWidget.setTabText(index, label)
-        self.snapshotTabWidget.setTabText(self.snapshotTabWidget.count(), label)
         self.snapshotTabWidget.setCurrentIndex(self.snapshotTabWidget.count())
         self.snapshotTabWidget.setCurrentWidget(tableWidget)
         #print("%d tabs when compareSnapshots"%self.snapshotTabWidget.count())
@@ -2426,7 +2427,7 @@ delta01: live value - value in 1st snapshot")
     def selectRefSnapshot(self, eventIDs):
         #print(eventIDs)
         dlg = ShowSelectRefDlg(eventIDs)
-        dlg.exec_()
+        dlg.exec()
         if dlg.isAccepted:
             #print(dlg.result())
             return(dlg.result())
@@ -2594,11 +2595,11 @@ delta01: live value - value in 1st snapshot")
                     else:#if pvList[i] in channelName:
                         self.__setTableItem(table, i,2*nEvents+1,"N/A")
             table.setSortingEnabled(True)
-            table.sortItems(2*nEvents+1, 0)
+            table.sortItems(2*nEvents+1, Qt.SortOrder.AscendingOrder)
         else:#if self.compareLiveWithMultiSnapshots:
             table.setSortingEnabled(True)      
-            #table.sortItems(3*nEvents+1, 1)
-            table.sortItems(nEvents+2, 0)
+            #table.sortItems(3*nEvents+1, Qt.SortOrder.DescendingOrder)
+            table.sortItems(nEvents+2, Qt.SortOrder.AscendingOrder)
 #************************** End of comparing multiple snapshots *********************************** 
 
     #def restoreFilterChanged(self):
@@ -2808,8 +2809,8 @@ def main(channelname = None):
     form.show()
     #print("%s: after form.show()"%datetime.datetime.now())
     #form.showMaximized()
-    app.exec_()
-    #print("%s: after app.exec_()"%datetime.datetime.now())
+    app.exec()
+    #print("%s: after app.exec()"%datetime.datetime.now())
     
     import atexit
     # clean Python local objects first, especially the cothread stuff.

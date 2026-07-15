@@ -82,11 +82,11 @@ class client():
         for k in params.keys():
             pvobj[k] = pvaccess.STRING
 
-        if not params.has_key('servicename'):
+        if 'servicename' not in params:
             pvobj['servicename'] = pvaccess.STRING
             params['servicename'] = 'masar'
 
-        if not params.has_key('system'):
+        if 'system' not in params:
             pvobj['system'] = pvaccess.STRING
             params['system'] = 'all'
         elif params['system'] == "*":
@@ -141,7 +141,7 @@ class client():
         if not isinstance(params, dict):
             raise RuntimeError("Parameters have to be a Python dictionary.")
 
-        if not params.has_key('configid'):
+        if 'configid' not in params:
             raise RuntimeError("service configuration ID is not available.")
 
         pvobj = {'function': pvaccess.STRING}
@@ -222,7 +222,7 @@ class client():
         if not isinstance(params, dict):
             raise RuntimeError("Parameters have to be a Python dictionary.")
 
-        if not params.has_key('eventid'):
+        if 'eventid' not in params:
             raise RuntimeError("MASAR snapshot ID is not available.")
 
         pvobj = {'function': pvaccess.STRING}
@@ -292,7 +292,7 @@ class client():
         if not isinstance(params, dict):
             raise RuntimeError("Parameters have to be a Python dictionary.")
 
-        if not params.has_key('configname'):
+        if 'configname' not in params:
             raise RuntimeError("service configuration name is not available.")
 
         pvobj = {'function': pvaccess.STRING}
@@ -347,7 +347,7 @@ class client():
         if not isinstance(params, dict):
             raise RuntimeError("Parameters have to be a Python dictionary.")
 
-        if not params.has_key('eventid'):
+        if 'eventid' not in params:
             raise RuntimeError("snapshot event id is not available.")
 
         pvobj = {'function': pvaccess.STRING}
@@ -398,7 +398,7 @@ class client():
         if not isinstance(params, dict):
             raise RuntimeError("Parameters have to be a Python dictionary.")
 
-        if not params.has_key('configname'):
+        if 'configname' not in params:
             raise RuntimeError("service config name is not available.")
 
         pvobj = {'function': pvaccess.STRING}

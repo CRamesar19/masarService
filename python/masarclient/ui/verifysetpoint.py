@@ -180,7 +180,7 @@ button below to update data\n"%(self.rowCount,len(connectedPVs)))
     
         #self.table.resize(self.table.sizeHint())
         self.table.setSortingEnabled(True)
-        self.table.sortItems(4,1)
+        self.table.sortItems(4, Qt.SortOrder.DescendingOrder)
         self.table.resizeColumnsToContents()
         #print("end of update table:")
         #return 2
